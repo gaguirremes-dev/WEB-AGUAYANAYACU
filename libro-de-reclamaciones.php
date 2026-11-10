@@ -23,7 +23,7 @@ if (session_status() === PHP_SESSION_NONE) {
 define('EMPRESA_RAZON_SOCIAL', 'AGUA YANA YACU S.A.C.S.');
 define('EMPRESA_RUC',          '20615455262');
 define('EMPRESA_DIRECCION',    'Calle Pedro Ortega MZ i Lote C11 - Urb. Chacupe, La Victoria, Chiclayo, Lambayeque');
-define('EMPRESA_EMAIL',        'info@aguayanayacu.com');
+define('EMPRESA_EMAIL',        'comercial@aguayanayacu.com');
 define('DOMINIO_PERMITIDO',    'aguayanayacu.com');
 
 // ── Credenciales SMTP (se cargan desde un archivo externo NO versionado) ──────

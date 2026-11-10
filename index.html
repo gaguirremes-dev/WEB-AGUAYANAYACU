@@ -381,6 +381,29 @@
         }
         .rec-btn:hover { background: rgba(220,38,38,0.25); }
 
+        /* Libro de Reclamaciones footer card */
+        .rec-card {
+            display: block;
+            width: 130px;
+            max-width: 100%;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .rec-card:hover,
+        .rec-card:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.5);
+        }
+        .rec-card picture,
+        .rec-card img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: inherit; }
+        @media (prefers-reduced-motion: reduce) {
+            .rec-card { transition: none; }
+            .rec-card:hover, .rec-card:focus-visible { transform: none; }
+        }
+
         /* GSAP initial hidden states for non-hero elements */
         .anim-up    { opacity: 0; transform: translateY(55px); }
         .anim-left  { opacity: 0; transform: translateX(-55px); }
@@ -1254,16 +1277,17 @@
                         <!-- OBLIGATORIO LEY PERUANA - Aviso Virtual INDECOPI -->
                         <a href="libro-de-reclamaciones.php"
                            title="Libro de Reclamaciones Virtual - Ley N° 29571"
-                           class="inline-block rounded-xl overflow-hidden border-2 border-white/20 hover:border-sky-brand/60 transition-all duration-300 hover:scale-[1.03] hover:shadow-xl hover:shadow-sky-brand/20"
-                           style="max-width: 110px;">
-                            <img src="Libro-reclamaciones/AvisoVirtual_page1.png"
-                                 alt="Libro de Reclamaciones Virtual - INDECOPI - Ley N° 29571"
-                                 loading="lazy"
-                                 class="w-full h-auto block"
-                                 style="max-width: 110px;">
+                           class="rec-card">
+                            <picture>
+                                <source srcset="Libro-reclamaciones/libro-reclamaciones-card.webp" type="image/webp">
+                                <img src="Libro-reclamaciones/libro-reclamaciones-card.png"
+                                     alt="Libro de Reclamaciones virtual – INDECOPI"
+                                     width="600" height="600"
+                                     loading="lazy" decoding="async">
+                            </picture>
                         </a>
-                        <p class="text-white/30 text-[9px] mt-1.5 leading-tight" style="max-width:110px;">
-                            Haz clic para ingresar tu queja o reclamo.
+                        <p class="text-white/40 text-xs mt-2 leading-tight">
+                            <a href="mailto:reclamaciones@aguayanayacu.com" class="hover:text-sky-brand transition-colors break-all">reclamaciones@aguayanayacu.com</a>
                         </p>
                     </li>
                 </ul>

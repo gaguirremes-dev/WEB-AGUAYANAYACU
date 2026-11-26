@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo 3D real | Yana Yacu</title>
+<meta name="robots" content="noindex">
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  :root { --navy:#0E1F4D; --navy2:#1A2D6E; --sky:#41B6E6; --white:#fff; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#fff;
+         background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%) fixed; background-color:var(--navy); }
+  header, section, footer { padding:0 16px; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  h1 { font-size:clamp(1.5rem,3.4vw,2.2rem); margin:24px 0 6px; letter-spacing:-.01em; }
+  h2 { font-size:clamp(1.2rem,2.6vw,1.7rem); margin:0 0 6px; }
+  p.lead { color:#c9d6ff; margin:0 0 8px; max-width:62ch; line-height:1.5; }
+  .note { font-size:.85rem; color:#9db2ee; border-left:3px solid var(--sky); padding:8px 12px; background:rgba(255,255,255,.05); border-radius:0 8px 8px 0; max-width:70ch; line-height:1.45; }
+
+  /* hero */
+  .hero { position:relative; margin:24px 0 8px; }
+  #hero { width:100%; height:min(68vh,640px); min-height:380px; --poster-color:transparent; background:transparent; outline:none; }
+  .hero-cap { text-align:center; font-size:1.05rem; font-weight:600; margin:6px 0 2px; min-height:1.5em; }
+  .hero-sub { text-align:center; font-size:.85rem; color:#9db2ee; margin:0 0 16px; }
+
+  /* miniaturas */
+  .note { margin:0 auto 20px; }
+  .thumbs { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:8px 0 56px; }
+  .thumb { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:6px 6px 10px;
+           cursor:pointer; text-align:center; transition:background .2s,border-color .2s,transform .2s; color:inherit; font:inherit; }
+  .thumb:hover, .thumb:focus-visible { background:rgba(255,255,255,.12); border-color:var(--sky); transform:translateY(-2px); outline:none; }
+  .thumb[aria-pressed="true"] { border-color:var(--sky); background:rgba(65,182,230,.16); }
+  .thumb model-viewer { width:100%; height:190px; --poster-color:transparent; pointer-events:none; }
+  .thumb span { display:block; font-size:.82rem; line-height:1.3; margin-top:4px; }
+
+  /* scroll-driven */
+  .scroll-sec { height:320vh; position:relative; }
+  .sticky { position:sticky; top:0; height:100vh; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:16px; }
+  #can { width:100%; height:min(86vh,760px); --poster-color:transparent; background:transparent; pointer-events:none; }
+  .scroll-txt h2 { font-size:clamp(1.4rem,3vw,2.2rem); }
+  .meter { height:4px; background:rgba(255,255,255,.15); border-radius:4px; margin-top:20px; max-width:320px; overflow:hidden; }
+  .meter i { display:block; height:100%; width:0; background:var(--sky); }
+  .deg { font-variant-numeric:tabular-nums; color:#9db2ee; margin-top:8px; font-size:.9rem; }
+  @media (max-width:720px) {
+    .sticky { grid-template-columns:1fr; grid-template-rows:60vh auto; align-content:center; }
+    #can { height:56vh; }
+    .scroll-txt { text-align:center; }
+    .meter { margin-inline:auto; }
+  }
+  footer { padding-bottom:48px; }
+  @media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto} .thumb{transition:none} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Modelos 3D de los productos</h1>
+    <p class="lead">Arrastra para girar 360&deg;, rueda o pellizco para acercar. Son modelos .glb reales (geometria 3D + textura), no una imagen inclinada.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="hero">
+      <model-viewer id="hero"
+        src="glb-procedurales/r-kuperat-550ml.glb"
+        alt="Botella R-Kuperat Energy Drink Premium Alcalina de 550 ml en 3D"
+        camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="24deg"
+        interaction-prompt="auto" interaction-prompt-style="wiggle"
+        shadow-intensity="1" shadow-softness=".85"
+        environment-image="neutral" exposure="1.05"
+        camera-orbit="-25deg 78deg 125%" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 165deg auto"
+        field-of-view="28deg" touch-action="pan-y"></model-viewer>
+    </div>
+    <div class="hero-cap" id="heroCap" aria-live="polite">R-Kuperat Energy Drink &middot; Premium Alcalina &middot; 550 ml</div>
+    <div class="hero-sub">Toca otro producto para verlo aqui</div>
+    <p class="note">Aproximacion procedural a partir de las fotos del producto: el <b>frente es exacto</b> (es la foto), el
+      <b>reverso es liso</b> (colores continuados desde los bordes, sin logos), y los laterales se comprimen como en un cilindro real.
+      Se reemplazan sin tocar la pagina por modelos de escaneo/IA cuando existan.</p>
+
+
+    <div class="thumbs" id="thumbs">
+      <button class="thumb" data-src="glb-procedurales/r-kuperat-550ml.glb" data-cap="R-Kuperat Energy Drink &middot; Premium Alcalina &middot; 550 ml" aria-pressed="true">
+        <model-viewer src="glb-procedurales/r-kuperat-550ml.glb" alt="" loading="lazy" reveal="auto" auto-rotate rotation-per-second="30deg" shadow-intensity=".6" environment-image="neutral" camera-orbit="0deg 80deg 125%" interaction-prompt="none"></model-viewer>
+        <span>R-Kuperat Energy Drink<br>Premium Alcalina &middot; 550 ml</span>
+      </button>
+      <button class="thumb" data-src="glb-procedurales/lata-energy-drink.glb" data-cap="Yana Yacu Energy Drink &middot; 325 ml &middot; Bebida energ&eacute;tica" aria-pressed="false">
+        <model-viewer src="glb-procedurales/lata-energy-drink.glb" alt="" loading="lazy" reveal="auto" auto-rotate rotation-per-second="30deg" shadow-intensity=".6" environment-image="neutral" camera-orbit="0deg 80deg 125%" interaction-prompt="none"></model-viewer>
+        <span>Yana Yacu Energy Drink<br>325 ml &middot; Bebida energ&eacute;tica</span>
+      </button>
+      <button class="thumb" data-src="glb-procedurales/essential-625ml.glb" data-cap="Botella de 625 ml &middot; L&iacute;nea Essential" aria-pressed="false">
+        <model-viewer src="glb-procedurales/essential-625ml.glb" alt="" loading="lazy" reveal="auto" auto-rotate rotation-per-second="30deg" shadow-intensity=".6" environment-image="neutral" camera-orbit="0deg 80deg 125%" interaction-prompt="none"></model-viewer>
+        <span>Botella de 625 ml<br>L&iacute;nea Essential</span>
+      </button>
+      <button class="thumb" data-src="glb-procedurales/bidon-7l.glb" data-cap="Bid&oacute;n 7 L" aria-pressed="false">
+        <model-viewer src="glb-procedurales/bidon-7l.glb" alt="" loading="lazy" reveal="auto" auto-rotate rotation-per-second="30deg" shadow-intensity=".6" environment-image="neutral" camera-orbit="0deg 80deg 125%" interaction-prompt="none"></model-viewer>
+        <span>Bid&oacute;n 7 L</span>
+      </button>
+      <button class="thumb" data-src="glb-procedurales/bidon-20l.glb" data-cap="Bid&oacute;n 20 L" aria-pressed="false">
+        <model-viewer src="glb-procedurales/bidon-20l.glb" alt="" loading="lazy" reveal="auto" auto-rotate rotation-per-second="30deg" shadow-intensity=".6" environment-image="neutral" camera-orbit="0deg 80deg 125%" interaction-prompt="none"></model-viewer>
+        <span>Bid&oacute;n 20 L</span>
+      </button>
+      <button class="thumb" data-src="glb-procedurales/caja-20l.glb" data-cap="Caja 20 L" aria-pressed="false">
+        <model-viewer src="glb-procedurales/caja-20l.glb" alt="" loading="lazy" reveal="auto" auto-rotate rotation-per-second="30deg" shadow-intensity=".6" environment-image="neutral" camera-orbit="-35deg 80deg 125%" interaction-prompt="none"></model-viewer>
+        <span>Caja 20 L</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="scroll-sec" id="scrollSec" aria-label="Rotacion controlada por scroll">
+  <div class="sticky">
+    <model-viewer id="can"
+      src="glb-procedurales/lata-energy-drink.glb"
+      alt="Lata Yana Yacu Energy Drink de 325 ml girando con el scroll"
+      loading="lazy" reveal="auto"
+      camera-orbit="0deg 78deg 120%" field-of-view="26deg"
+      shadow-intensity="1" shadow-softness=".8" environment-image="neutral" exposure="1.05"
+      interaction-prompt="none" disable-zoom></model-viewer>
+    <div class="scroll-txt">
+      <h2>Yana Yacu Energy Drink</h2>
+      <p class="lead">325 ml &middot; Bebida energ&eacute;tica. Baja con la rueda o el dedo: el scroll hace girar la lata.</p>
+      <div class="meter" aria-hidden="true"><i id="meterBar"></i></div>
+      <div class="deg" id="deg" aria-hidden="true">0&deg;</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="note">Pagina de prueba (no desplegada). Los modelos viven en <code>glb-procedurales/</code> y se generan con
+      <code>_fuentes/modelos-3d/generar_glb.py</code>. Respeta <code>prefers-reduced-motion</code>: sin giro automatico.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hero = document.getElementById('hero');
+  var cap = document.getElementById('heroCap');
+  var thumbs = document.querySelectorAll('.thumb');
+
+  if (reduce) {
+    hero.removeAttribute('auto-rotate');
+    document.querySelectorAll('.thumb model-viewer').forEach(function (m) { m.removeAttribute('auto-rotate'); });
+  }
+
+  // Click en miniatura -> cambia el modelo del visor grande
+  thumbs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      thumbs.forEach(function (o) { o.setAttribute('aria-pressed', o === t ? 'true' : 'false'); });
+      hero.src = t.dataset.src;
+      cap.innerHTML = t.dataset.cap;
+      hero.cameraOrbit = '-25deg 78deg 125%';
+      hero.cameraTarget = 'auto auto auto';
+      hero.setAttribute('alt', t.dataset.cap.replace(/&[a-z]+;/g, ' ') + ' en 3D');
+    });
+  });
+
+  // Rotacion de la lata guiada por el scroll
+  var can = document.getElementById('can');
+  var sec = document.getElementById('scrollSec');
+  var bar = document.getElementById('meterBar');
+  var deg = document.getElementById('deg');
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var r = sec.getBoundingClientRect();
+    var total = r.height - window.innerHeight;
+    var p = Math.min(1, Math.max(0, -r.top / total));
+    var theta = Math.round(p * 360);
+    can.cameraOrbit = theta + 'deg 78deg 120%';
+    if (can.jumpCameraToGoal) can.jumpCameraToGoal();
+    bar.style.width = (p * 100) + '%';
+    deg.textContent = theta + '°';
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+</body>
+</html>

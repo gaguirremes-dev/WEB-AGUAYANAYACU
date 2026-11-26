@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ondas de agua · demo</title>
+<style>
+  :root { --navy:#0E1F4D; --navy2:#1A2D6E; --sky:#12A0F0; --ink:#eaf3ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:linear-gradient(#0E1F4D,#0a173a 70%); color:var(--ink);
+         font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:1500px; margin:0 auto; padding:0 16px 64px; }
+  h1 { font-size:clamp(2rem,5vw,3.2rem); margin:40px 0 8px; letter-spacing:-.02em; }
+  h2 { font-size:1.25rem; margin:48px 0 12px; color:var(--sky); }
+  p  { max-width:62ch; color:#b9cbe8; margin:0 0 20px; }
+  /* Las tres superficies de agua. touch-action:pan-y deja pasar el scroll vertical en movil. */
+  .water { position:relative; border-radius:14px; overflow:hidden; background:var(--navy2);
+           box-shadow:0 12px 40px #0008; }
+  .water canvas { display:block; width:100%; height:100%; touch-action:pan-y; cursor:crosshair; }
+  .hero  { height:60vh; min-height:320px; }
+  .full  { aspect-ratio:16/9; }
+  .strip { height:220px; border-radius:0; box-shadow:none; }
+  .panel { display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; margin:18px 0 0;
+           padding:14px 18px; background:#ffffff10; border:1px solid #ffffff1f; border-radius:12px; }
+  .panel label { display:flex; flex-direction:column; font-size:.85rem; gap:4px; min-width:170px; }
+  .panel label.chk { flex-direction:row; align-items:center; gap:8px; min-width:0; }
+  input[type=range] { accent-color:var(--sky); width:100%; }
+  /* Texto del strip: es HTML normal encima del canvas, siempre nitido. pointer-events:none
+     para que las ondas sigan recibiendo el puntero a traves del texto. */
+  .strip .over { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none;
+                 text-align:center; padding:0 16px; }
+  .strip .over span { font-size:clamp(1.6rem,4.5vw,3rem); font-weight:700; color:#fff;
+                      text-shadow:0 2px 18px #0E1F4Dcc,0 0 2px #0E1F4D; letter-spacing:-.01em; }
+  .strip .over small { display:block; font-size:.9rem; font-weight:400; opacity:.9; margin-top:2px; }
+  footer.mock { margin-top:0; padding:22px 0; text-align:center; color:#9db3d6; font-size:.9rem; }
+  .note { font-size:.85rem; opacity:.75; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ondas de agua</h1>
+  <p>Mueve el cursor sobre el agua: cada movimiento deja una estela de gotas que se expande, refracta
+     la imagen y se apaga. Un clic (o toque) deja una gota grande. Ademas caen gotas suaves por su cuenta.</p>
+
+  <section class="water hero"><canvas data-crop="0.66,1.0,0.56" aria-label="Superficie de agua interactiva"></canvas></section>
+
+  <div class="panel">
+    <label>Tamano de gota <input id="size" type="range" min="40" max="220" value="100"></label>
+    <label>Refraccion <input id="refr" type="range" min="0" max="200" value="80"></label>
+    <label>Amortiguacion <input id="damp" type="range" min="0" max="100" value="50"></label>
+    <label class="chk"><input id="auto" type="checkbox" checked> Gotas automaticas</label>
+    <label class="chk"><input id="mask" type="checkbox" checked> Solo en el agua</label>
+  </div>
+
+  <h2>La foto completa</h2>
+  <section class="water full"><canvas data-crop="0,1,0.5" data-full aria-label="Foto completa con ondas"></canvas></section>
+
+  <h2>Idea: transicion antes del pie de pagina</h2>
+  <section class="water strip">
+    <canvas data-crop="0.80,1.0,0.5"></canvas>
+    <div class="over"><span>El agua que enamora<small>Agua Yana Yacu</small></span></div>
+  </section>
+  <footer class="mock">Aqui empezaria el pie de pagina</footer>
+  <p class="note">Demo aislada (noindex). WebGL propio, sin librerias: ecuacion de onda en textura half-float con ping-pong.</p>
+</main>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Parametros compartidos por los tres lienzos (los mueven los sliders) ---------- */
+const P = {
+  size: 1,          // multiplicador del radio de gota
+  refr: 0.8,        // fuerza de refraccion
+  damp: 0.996,     // factor de amortiguacion por paso de simulacion (menor = se apaga antes)
+  auto: true,       // gotas automaticas
+  mask: true        // atenuar el efecto sobre tierra/roca (solo agua)
+};
+const STEP = 1 / 60;       // paso fijo de simulacion (s)
+const SUBSTEPS = 2;        // pasos de onda por paso fijo (ondas mas rapidas)
+const WATERLINE = 0.85;    // y (0 arriba, 1 abajo) donde empieza el agua en la foto
+const IMG = '../../../contendio/imagenes/hero-fondo-1920.webp';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Shaders (GLSL ES 1.00: valido en WebGL1 y WebGL2) ---------- */
+const VS = `attribute vec2 p; varying vec2 uv;
+void main(){ uv = p*.5+.5; gl_Position = vec4(p,0.,1.); }`;
+
+// Un paso de ecuacion de onda. r = altura, g = velocidad. CLAMP_TO_EDGE da borde reflectante;
+// la "esponja" de abajo amortigua cerca del borde para que no reboten ondas duras.
+const FS_STEP = `precision highp float; varying vec2 uv; uniform sampler2D t; uniform vec2 d; uniform float damp;
+void main(){
+  vec4 c = texture2D(t,uv);
+  float avg = (texture2D(t,uv+vec2(d.x,0.)).r + texture2D(t,uv-vec2(d.x,0.)).r
+             + texture2D(t,uv+vec2(0.,d.y)).r + texture2D(t,uv-vec2(0.,d.y)).r) * .25;
+  float e = min(min(uv.x,1.-uv.x), min(uv.y,1.-uv.y));
+  float v = (c.g + (avg - c.r)) * damp * mix(.9, 1., smoothstep(0., .07, e));
+  gl_FragColor = vec4(c.r + v, v, 0., 1.);
+}`;
+
+// Gota: bulto coseno suave sumado a la altura.
+const FS_DROP = `precision highp float; varying vec2 uv; uniform sampler2D t;
+uniform vec2 c; uniform float r, s, aspect;
+void main(){
+  vec4 h = texture2D(t,uv);
+  float d = max(0., 1. - length((uv-c)*vec2(aspect,1.))/r);
+  h.r += (.5 - cos(d*3.14159)*.5) * s;
+  gl_FragColor = h;
+}`;
+
+// Render: normal a partir del gradiente de altura (con bilinear manual para suavizar la
+// rejilla de la simulacion), UV de la foto desplazada y brillo especular.
+const FS_DRAW = `precision highp float; varying vec2 uv; uniform sampler2D bg, hf;
+uniform vec2 tx; uniform vec4 crop; uniform float refr, mask, wl;
+float H(vec2 q){
+  vec2 f = q/tx - .5, i = floor(f), w = f-i; vec2 o = (i+.5)*tx;
+  float a = texture2D(hf,o).r, b = texture2D(hf,o+vec2(tx.x,0.)).r;
+  float c = texture2D(hf,o+vec2(0.,tx.y)).r, e = texture2D(hf,o+tx).r;
+  return mix(mix(a,b,w.x), mix(c,e,w.x), w.y);
+}
+void main(){
+  vec2 g = vec2(H(uv+vec2(tx.x,0.))-H(uv-vec2(tx.x,0.)), H(uv+vec2(0.,tx.y))-H(uv-vec2(0.,tx.y)));
+  vec2 b = vec2(crop.x + uv.x*crop.z, crop.y + (1.-uv.y)*crop.w);   // UV en la foto (origen arriba)
+  float m = mix(1., .05 + .95*smoothstep(wl-.03, wl+.03, b.y), mask);  // solo agua
+  g *= m;
+  vec3 col = texture2D(bg, b + vec2(g.x,-g.y)*refr*crop.zw*1.1).rgb;
+  vec3 n = normalize(vec3(-g*7., 1.));
+  vec3 L = normalize(vec3(-.45,.55,.7));
+  float spec = pow(max(dot(n, normalize(L+vec3(0.,0.,1.))), 0.), 60.);
+  float slope = clamp(length(g)*7., 0., 1.);
+  col += vec3(.8,.93,1.) * (spec*.9 + slope*slope*.12);   // brillo + borde claro tipo Fresnel
+  col *= 1. - clamp(g.x*-1.2 + g.y*-.6, -.12, .12)*.5;     // leve sombreado de la pendiente
+  gl_FragColor = vec4(col,1.);
+}`;
+
+/* ---------- Carga unica de la imagen ---------- */
+const imgReady = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = IMG; });
+
+/* ---------- Una superficie de agua ---------- */
+class Water {
+  constructor(canvas, img) {
+    this.cv = canvas; this.img = img; this.visible = false; this.acc = 0; this.nextAuto = 0.4;
+    const [y0, y1, cx] = canvas.dataset.crop.split(',').map(Number);
+    this.focus = { y0, y1, cx };
+    this.full = 'full' in canvas.dataset;
+    this.ok = false;
+    if (!reduced) { try { this.ok = this.initGL(); } catch (e) { this.ok = false; } }
+    if (!this.ok) {
+      // Si el canvas ya quedo ligado a un contexto GL fallido, se sustituye por uno limpio para poder pintar en 2D.
+      if (this.gl) { const n = canvas.cloneNode(); canvas.replaceWith(n); this.cv = canvas = n; }
+      this.staticFallback();
+    } else this.bindPointer();
+    new IntersectionObserver(e => { this.visible = e[0].isIntersecting; }, { threshold: 0 }).observe(canvas);
+    new ResizeObserver(() => this.resize()).observe(canvas);
+  }
+
+  /* Contexto, formato de textura (half-float; float32 si no hay), programas y textura de fondo. */
+  initGL() {
+    const cv = this.cv, opt = { alpha: false, antialias: false, depth: false, premultipliedAlpha: false };
+    let gl = cv.getContext('webgl2', opt), v2 = !!gl;
+    if (!gl) gl = cv.getContext('webgl', opt) || cv.getContext('experimental-webgl', opt);
+    if (!gl) return false;
+    this.gl = gl;
+    // Candidatos (interno, tipo): se prueba cada uno creando un FBO realmente renderizable.
+    const cands = [];
+    if (v2) {
+      if (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) {
+        cands.push([gl.RGBA16F, gl.HALF_FLOAT], [gl.RGBA32F, gl.FLOAT]);
+      }
+    } else {
+      const hf = gl.getExtension('OES_texture_half_float'); gl.getExtension('EXT_color_buffer_half_float');
+      const ff = gl.getExtension('OES_texture_float'); gl.getExtension('WEBGL_color_buffer_float');
+      if (hf) cands.push([gl.RGBA, hf.HALF_FLOAT_OES]);
+      if (ff) cands.push([gl.RGBA, gl.FLOAT]);
+    }
+    this.fmt = null;
+    for (const f of cands) { if (this.testFormat(f)) { this.fmt = f; break; } }
+    if (!this.fmt) return false;
+
+    const mk = (fs) => {
+      const pr = gl.createProgram();
+      for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+        const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+        gl.attachShader(pr, sh);
+      }
+      gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      const u = {}; const n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(pr, i).name; u[nm] = gl.getUniformLocation(pr, nm); }
+      return { pr, u };
+    };
+    this.pStep = mk(FS_STEP); this.pDrop = mk(FS_DROP); this.pDraw = mk(FS_DRAW);
+
+    const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    // Foto de fondo (NPOT: sin mipmaps, CLAMP).
+    if (!this.img) return false;
+    this.bg = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.bg);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.img);
+    this.setTex(gl.LINEAR);
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; this.visible = false; });
+    return true;
+  }
+
+  setTex(filter) {
+    const gl = this.gl;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+
+  simTex(w, h, fmt) {
+    const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, fmt[0], w, h, 0, gl.RGBA, fmt[1], null);
+    this.setTex(gl.NEAREST);  // NEAREST: vecinos exactos en la simulacion (el bilinear va en el shader)
+    return t;
+  }
+
+  testFormat(fmt) {
+    const gl = this.gl, t = this.simTex(4, 4, fmt), fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(t);
+    return ok && gl.getError() === gl.NO_ERROR;
+  }
+
+  /* Tamano del lienzo, rejilla de simulacion (lado largo 256-384) y recorte de la foto. */
+  resize() {
+    const cv = this.cv, dpr = Math.min(devicePixelRatio || 1, 2);
+    const cw = cv.clientWidth, ch = cv.clientHeight;
+    if (!cw || !ch) return;
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    this.aspect = cw / ch;
+    // Rectangulo de la foto (fracciones) que cubre el lienzo (tipo object-fit: cover) alrededor del foco.
+    const IW = 1920, IH = 1081, f = this.focus;
+    let vh = (f.y1 - f.y0) * IH, vw = vh * this.aspect;
+    if (vw > IW) { vw = IW; vh = vw / this.aspect; }          // lienzo mas ancho que la foto
+    const cy = (f.y0 + f.y1) / 2 * IH;
+    let y0 = Math.min(Math.max(cy - vh / 2, 0), IH - vh);
+    let x0 = Math.min(Math.max(f.cx * IW - vw / 2, 0), IW - vw);
+    this.crop = [x0 / IW, y0 / IH, vw / IW, vh / IH];
+    if (!this.ok) return this.staticFallback();
+    const N = cw > 700 ? 384 : 256;
+    this.sw = this.aspect >= 1 ? N : Math.round(N * this.aspect);
+    this.sh = this.aspect >= 1 ? Math.round(N / this.aspect) : N;
+    const gl = this.gl;
+    if (this.tex) { this.tex.forEach(t => gl.deleteTexture(t)); gl.deleteFramebuffer(this.fb[0]); gl.deleteFramebuffer(this.fb[1]); }
+    this.tex = [this.simTex(this.sw, this.sh, this.fmt), this.simTex(this.sw, this.sh, this.fmt)];
+    this.fb = this.tex.map(t => {
+      const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return fb;
+    });
+    this.cur = 0;
+    this.clear(); this.draw();
+  }
+
+  clear() {
+    const gl = this.gl;
+    for (const fb of this.fb) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+  }
+
+  /* Sin WebGL / movimiento reducido: dibuja el recorte de la foto en 2D y nada mas. */
+  staticFallback() {
+    if (!this.img || !this.crop) return;
+    const cv = this.cv, ctx = cv.getContext('2d'); if (!ctx) return;
+    const [x, y, w, h] = this.crop, IW = this.img.naturalWidth, IH = this.img.naturalHeight;
+    ctx.drawImage(this.img, x * IW, y * IH, w * IW, h * IH, 0, 0, cv.width, cv.height);
+  }
+
+  /* Pasada a textura: lee tex[cur], escribe en tex[1-cur] y alterna. */
+  pass(prog, setU) {
+    const gl = this.gl, s = this.cur, d = 1 - s;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb[d]); gl.viewport(0, 0, this.sw, this.sh);
+    gl.useProgram(prog.pr); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex[s]);
+    gl.uniform1i(prog.u.t, 0); setU(prog.u);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); this.cur = d;
+  }
+
+  /* x,y en 0..1 (y hacia arriba); r = radio relativo al alto; s = amplitud. */
+  drop(x, y, r, s) {
+    if (!this.ok || !this.tex) return;
+    this.pass(this.pDrop, u => { this.gl.uniform2f(u.c, x, y); this.gl.uniform1f(u.r, r);
+      this.gl.uniform1f(u.s, s); this.gl.uniform1f(u.aspect, this.aspect); });
+  }
+
+  step() {
+    for (let i = 0; i < SUBSTEPS; i++)
+      this.pass(this.pStep, u => { this.gl.uniform2f(u.d, 1 / this.sw, 1 / this.sh); this.gl.uniform1f(u.damp, P.damp); });
+  }
+
+  draw() {
+    const gl = this.gl, u = this.pDraw.u;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height);
+    gl.useProgram(this.pDraw.pr);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.bg); gl.uniform1i(u.bg, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tex[this.cur]); gl.uniform1i(u.hf, 1);
+    gl.uniform2f(u.tx, 1 / this.sw, 1 / this.sh); gl.uniform4fv(u.crop, this.crop);
+    gl.uniform1f(u.refr, P.refr); gl.uniform1f(u.mask, P.mask ? 1 : 0); gl.uniform1f(u.wl, WATERLINE);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.activeTexture(gl.TEXTURE0);
+  }
+
+  /* Puntero: estela de gotas proporcional a la velocidad; clic/toque = gota grande. */
+  bindPointer() {
+    const cv = this.cv; let last = null;
+    const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height, t: e.timeStamp }; };
+    cv.addEventListener('pointerdown', e => {
+      const p = pos(e); last = p;
+      this.drop(p.x / p.w, 1 - p.y / p.h, .05 * P.size, .9);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' && !e.buttons && e.pressure === 0) return;   // tactil: solo mientras se toca
+      const p = pos(e);
+      if (!last || p.t - last.t > 200) { last = p; return; }
+      const dx = p.x - last.x, dy = p.y - last.y, dist = Math.hypot(dx, dy), dt = Math.max(p.t - last.t, 1);
+      if (dist < 1) return;
+      const speed = dist / dt;                                    // px/ms
+      const amp = Math.min(speed / 1.5, 1) * .32 + .04;
+      const r = (.016 + Math.min(speed / 3, .014)) * P.size;     // radio en fracciones del alto
+      const spacing = Math.max(r * p.h * .9, 4);
+      const n = Math.min(Math.floor(dist / spacing), 6);
+      for (let i = 1; i <= n; i++) {
+        const k = i / n;
+        this.drop((last.x + dx * k) / p.w, 1 - (last.y + dy * k) / p.h, r, amp);
+      }
+      if (n > 0) last = p;
+    });
+    cv.addEventListener('pointerleave', () => { last = null; });
+  }
+
+  /* Gotas automaticas, espaciadas y aleatorias. */
+  autoDrops(dt) {
+    if (!P.auto) return;
+    this.nextAuto -= dt;
+    if (this.nextAuto > 0) return;
+    this.nextAuto = .8 + Math.random() * 1.6;
+    const big = Math.random() < .25;
+    this.drop(.08 + Math.random() * .84, .1 + Math.random() * .6, (big ? .04 : .022) * P.size, big ? .55 : .3);
+  }
+}
+
+/* ---------- Bucle unico: paso fijo 60 Hz, pausa fuera de pantalla y con la pestana oculta ---------- */
+imgReady.then(img => {
+  const waters = [...document.querySelectorAll('.water canvas')].map(c => new Water(c, img));
+  window.ondas = waters;                                  // gancho para depurar/probar
+  let prev = 0;
+  const frame = t => {
+    requestAnimationFrame(frame);
+    if (document.hidden) { prev = 0; return; }
+    const dt = prev ? Math.min((t - prev) / 1000, .1) : 0; prev = t;
+    for (const w of waters) {
+      if (!w.ok || !w.visible || !w.tex) continue;
+      w.acc += dt;
+      if (w.acc < STEP) continue;                         // en pantallas >60 Hz se salta el frame (tope ~60 fps)
+      let n = 0;
+      while (w.acc >= STEP && n < 3) { w.acc -= STEP; n++; w.autoDrops(STEP); w.step(); }
+      if (w.acc > STEP) w.acc = 0;
+      w.draw();
+    }
+  };
+  requestAnimationFrame(frame);
+});
+
+/* ---------- Controles ---------- */
+const $ = id => document.getElementById(id);
+$('size').oninput = e => { P.size = e.target.value / 100; };
+$('refr').oninput = e => { P.refr = e.target.value / 100; };
+$('damp').oninput = e => { P.damp = .9995 - e.target.value / 100 * .007; };   // 0 -> 0.9995 (largo), 100 -> 0.9925 (corto)
+$('auto').onchange = e => { P.auto = e.target.checked; };
+$('mask').onchange = e => { P.mask = e.target.checked; };
+if (reduced) document.querySelectorAll('.panel input').forEach(i => { i.disabled = true; });
+})();
+</script>
+</body>
+</html>

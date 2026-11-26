@@ -1,0 +1,60 @@
+=== CSS (was in index.html <style>) ===
+        /* ===== HERO FX: code-only motion aligned to the photo (waterfall + river + mist). Same box and scale as .hero-bg; masks are in % of the board ===== */
+        .hero-fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; scale: 1.03;
+            --fx-int: 1;      /* overall intensity (0 = off, 1 = default, 1.5 = stronger) */
+            --fx-speed: 1;    /* overall speed multiplier */ }
+        .hero-fx i, .hero-fx b { position: absolute; display: block; will-change: transform; }
+        .hero-fx .fx-wf, .hero-fx .fx-rv, .hero-fx .fx-mist { position: absolute; overflow: hidden;
+            -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+        /* waterfall: source px x 1400-1672, y 270-740 */
+        .fx-wf { left: 83.732%; top: 28.694%; width: 16.268%; height: 49.947%;
+            -webkit-mask-image: url(contendio/imagenes/hero-cascada-mask.webp); mask-image: url(contendio/imagenes/hero-cascada-mask.webp); }
+        .fx-wf i { left: 0; width: 100%; background: url(contendio/imagenes/hero-cascada-flujo.webp) repeat; }
+        .fx-wf-a { top: 0; height: 300%; background-size: 100% 33.333%; opacity: calc(0.8 * var(--fx-int));
+            animation: fx-fall-a calc(2.7s / var(--fx-speed)) linear infinite; }
+        .fx-wf-b { top: 0; height: 170%; background-size: 100% 41.176%; opacity: calc(0.55 * var(--fx-int));
+            animation: fx-fall-b calc(2.0s / var(--fx-speed)) linear infinite; }
+        @keyframes fx-fall-a { from { transform: translate3d(0, -33.333%, 0); } to { transform: translate3d(0, 0, 0); } }
+        @keyframes fx-fall-b { from { transform: scaleX(-1) translate3d(0, -41.176%, 0); } to { transform: scaleX(-1) translate3d(0, 0, 0); } }
+        /* mist at the base of the waterfall: source px x 1330-1620, y 560-790 */
+        .fx-mist { left: 79.545%; top: 59.511%; width: 17.345%; height: 24.442%;
+            -webkit-mask-image: url(contendio/imagenes/hero-cascada-niebla-mask.webp); mask-image: url(contendio/imagenes/hero-cascada-niebla-mask.webp); }
+        .fx-mist b { border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,0.9), rgba(235,246,255,0.45) 55%, rgba(235,246,255,0)); }
+        .fx-mist b:nth-child(1) { left: 20%; top: 38%; width: 58%; height: 44%; opacity: calc(0.34 * var(--fx-int)); animation: fx-mist-a calc(9s / var(--fx-speed)) ease-in-out infinite alternate; }
+        .fx-mist b:nth-child(2) { left: 4%; top: 52%; width: 52%; height: 38%; opacity: calc(0.26 * var(--fx-int)); animation: fx-mist-b calc(12s / var(--fx-speed)) ease-in-out infinite alternate; }
+        .fx-mist b:nth-child(3) { left: 38%; top: 24%; width: 44%; height: 40%; opacity: calc(0.22 * var(--fx-int)); animation: fx-mist-c calc(14s / var(--fx-speed)) ease-in-out infinite alternate; }
+        @keyframes fx-mist-a { from { transform: translate3d(-6%, 4%, 0) scale(0.92); } to { transform: translate3d(8%, -8%, 0) scale(1.12); } }
+        @keyframes fx-mist-b { from { transform: translate3d(8%, 0, 0) scale(1.05); opacity: 0.15; } to { transform: translate3d(-8%, -6%, 0) scale(0.9); } }
+        @keyframes fx-mist-c { from { transform: translate3d(0, 10%, 0) scale(0.9); } to { transform: translate3d(-10%, -10%, 0) scale(1.15); } }
+        /* river: band from source y 790 to the bottom, full width; flows left to right and slightly toward the viewer */
+        .fx-rv { left: 0; top: 83.953%; width: 100%; height: 16.047%;
+            -webkit-mask-image: url(contendio/imagenes/hero-rio-mask.webp); mask-image: url(contendio/imagenes/hero-rio-mask.webp); }
+        .fx-rv u { position: absolute; inset: 0; text-decoration: none; }
+        .fx-rv-wa { -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.25), #000 70%); mask-image: linear-gradient(to bottom, rgba(0,0,0,0.25), #000 70%); }
+        .fx-rv-wb { -webkit-mask-image: linear-gradient(to bottom, #000, rgba(0,0,0,0.15) 85%); mask-image: linear-gradient(to bottom, #000, rgba(0,0,0,0.15) 85%); }
+        .fx-rv i { left: 0; top: 0; background: url(contendio/imagenes/hero-rio-brillos.webp) repeat; }
+        .fx-rv-a { width: 200%; height: 200%; background-size: 50% 50%; opacity: calc(0.55 * var(--fx-int));
+            animation: fx-river-a calc(9s / var(--fx-speed)) linear infinite; }
+        .fx-rv-b { width: 150%; height: 150%; background-size: 33.333% 33.333%; opacity: calc(0.42 * var(--fx-int));
+            animation: fx-river-b calc(6.5s / var(--fx-speed)) linear infinite; }
+        @keyframes fx-river-a { from { transform: translate3d(-50%, -50%, 0); } to { transform: translate3d(0, 0, 0); } }
+        @keyframes fx-river-b { from { transform: translate3d(-33.333%, -33.333%, 0); } to { transform: translate3d(0, 0, 0); } }
+        .fx-off .hero-fx i, .fx-off .hero-fx b { animation-play-state: paused; }
+        @media (max-width: 768px) { .fx-wf-b, .fx-rv-wb { display: none; } }
+        @media (prefers-reduced-motion: reduce) { .hero-fx { display: none; } }
+
+=== HTML (was inside .hero-board, right after .hero-bg) ===
+        <!-- HERO FX: decorative code-only motion (waterfall streaks, river glints, mist). See README, "Hero" -->
+        <div class="hero-fx" aria-hidden="true">
+            <div class="fx-wf"><i class="fx-wf-a"></i><i class="fx-wf-b"></i></div>
+            <div class="fx-mist"><b></b><b></b><b></b></div>
+            <div class="fx-rv"><u class="fx-rv-wa"><i class="fx-rv-a"></i></u><u class="fx-rv-wb"><i class="fx-rv-b"></i></u></div>
+        </div>
+
+=== JS (was in the main script) ===
+    // ── HERO FX: pause the background motion while the hero is off-screen
+    (function () {
+        const hero = document.getElementById('inicio');
+        if (!hero || !('IntersectionObserver' in window)) return;
+        new IntersectionObserver(function (e) { hero.classList.toggle('fx-off', !e[0].isIntersecting); }).observe(hero);
+    })();

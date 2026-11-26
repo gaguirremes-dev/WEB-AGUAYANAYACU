@@ -1,5 +1,12 @@
 ---
 deployment:
   tasks:
+    # Publish ONLY the site files. _fuentes/, docs/, .git, .claude, .atl and
+    # the other dev files stay out of the public web root.
     - export DEPLOYPATH=/home/corpo46/aguayanayacu.com/
-    - /bin/cp -R %{SOURCEROOT}/. $DEPLOYPATH
+    - /bin/cp %{SOURCEROOT}/index.html $DEPLOYPATH
+    - /bin/cp %{SOURCEROOT}/agua-alcalina.html %{SOURCEROOT}/agua-en-caja.html %{SOURCEROOT}/bidones-de-agua.html %{SOURCEROOT}/distribuidores.html %{SOURCEROOT}/delivery-agua-chiclayo.html %{SOURCEROOT}/politica-de-privacidad.html %{SOURCEROOT}/terminos-y-condiciones.html $DEPLOYPATH
+    - /bin/cp %{SOURCEROOT}/libro-de-reclamaciones.php $DEPLOYPATH
+    - /bin/cp %{SOURCEROOT}/robots.txt %{SOURCEROOT}/sitemap.xml %{SOURCEROOT}/.htaccess $DEPLOYPATH
+    - /bin/cp %{SOURCEROOT}/favicon.ico %{SOURCEROOT}/favicon-16x16.png %{SOURCEROOT}/favicon-32x32.png %{SOURCEROOT}/favicon-192.png %{SOURCEROOT}/favicon-512.png %{SOURCEROOT}/apple-touch-icon.png $DEPLOYPATH
+    - /bin/cp -R %{SOURCEROOT}/contendio %{SOURCEROOT}/Libro-reclamaciones %{SOURCEROOT}/reclamaciones $DEPLOYPATH

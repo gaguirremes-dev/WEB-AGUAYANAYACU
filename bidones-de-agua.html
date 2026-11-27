@@ -78,25 +78,50 @@
 </svg>
 
 <a class="y-skip" href="#main">Saltar al contenido</a>
-<header class="y-nav">
-    <div class="y-wrap y-nav__bar">
-        <a class="y-nav__logo" href="https://aguayanayacu.com/" aria-label="Agua Yana Yacu - Inicio"><img src="contendio/logo/yana-yacu-logo-azul.webp" alt="Agua Yana Yacu" width="640" height="322"></a>
-        <nav class="y-nav__desk" aria-label="Principal">
-            <div class="y-nav__pill"><a class="y-nav__link" href="https://aguayanayacu.com/">Inicio</a><a class="y-nav__link" href="https://aguayanayacu.com/#productos">Productos</a><a class="y-nav__link is-active" href="bidones-de-agua.html" aria-current="page">Bidones</a><a class="y-nav__link" href="agua-en-caja.html">Caja 20 L</a><a class="y-nav__link" href="agua-alcalina.html">Agua alcalina</a><a class="y-nav__link" href="distribuidores.html">Distribuidores</a><a class="y-nav__link" href="delivery-agua-chiclayo.html">Delivery</a></div>
-            <a class="y-btn y-btn--solid y-btn--sm" href="https://aguayanayacu.com/#contacto">Contáctanos <svg class="y-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </nav>
-        <button type="button" id="menu-btn" class="y-nav__btn" aria-label="Abrir menú" aria-controls="mobile-menu" aria-expanded="false">
-            <svg id="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-            <svg id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden><path d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-    </div>
-    <div class="y-wrap">
-        <div id="mobile-menu" class="y-nav__menu" hidden>
-            <a class="y-nav__m" href="https://aguayanayacu.com/">Inicio</a><a class="y-nav__m" href="https://aguayanayacu.com/#productos">Productos</a><a class="y-nav__m is-active" href="bidones-de-agua.html" aria-current="page">Bidones</a><a class="y-nav__m" href="agua-en-caja.html">Caja 20 L</a><a class="y-nav__m" href="agua-alcalina.html">Agua alcalina</a><a class="y-nav__m" href="distribuidores.html">Distribuidores</a><a class="y-nav__m" href="delivery-agua-chiclayo.html">Delivery</a>
-            <a class="y-btn y-btn--solid" href="https://aguayanayacu.com/#contacto">Contáctanos <svg class="y-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<nav id="navbar" class="nav-solid" data-nav-static aria-label="Principal">
+    <div class="nav-wrap">
+        <div class="nav-row">
+
+            <!-- Logo -->
+            <a href="/" class="nav-brand" aria-label="Agua Yana Yacu - Inicio">
+                <img src="contendio/logo/yana-yacu-logo-azul.webp" alt="Agua Yana Yacu" width="640" height="322" class="nav-logo">
+            </a>
+
+            <!-- Desktop links -->
+            <div class="nav-desk">
+                <div class="nav-pill">
+                    <a href="/"    class="nav-link">Inicio</a>
+                    <a href="/#leyenda"   class="nav-link">La Leyenda</a>
+                    <div class="nav-dd">
+                        <a href="/#productos" class="nav-link">Productos</a>
+                        <button type="button" class="nav-dd-btn" aria-label="Mostrar submenú de Productos" aria-expanded="false" aria-controls="nav-dd-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                        <ul id="nav-dd-menu" class="nav-dd-menu"><li><a href="/#productos">Agua Essential (pH 6.0)</a></li><li><a href="/agua-alcalina.html">Agua Premium Alcalina (pH 8.5+)</a></li><li><a href="/bidones-de-agua.html">Bidones de agua 7 y 20 L</a></li><li><a href="/agua-en-caja.html">Agua en caja 20 L</a></li><li class="nav-dd-sep" role="separator"></li><li><a href="/delivery-agua-chiclayo.html">Delivery en Chiclayo</a></li><li><a href="/distribuidores.html">Distribuidores B2B</a></li></ul>
+                    </div>
+                    <a href="/#socios"    class="nav-link">Socios B2B</a>
+                </div>
+                <a href="/#contacto" class="nav-cta">Contáctanos <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+
+            <!-- Mobile toggle -->
+            <button type="button" id="menu-btn" aria-label="Abrir menú" aria-controls="mobile-menu" aria-expanded="false">
+                <svg id="icon-open" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <svg id="icon-close" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" hidden><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Mobile menu -->
+        <div id="mobile-menu" hidden>
+            <div class="nav-mlist">
+                <a href="/"    class="m-link">Inicio</a>
+                <a href="/#leyenda"   class="m-link">La Leyenda</a>
+                <a href="/#productos" class="m-link">Productos</a>
+                <div class="m-sub"><a href="/#productos" class="m-sublink">Agua Essential (pH 6.0)</a><a href="/agua-alcalina.html" class="m-sublink">Agua Premium Alcalina (pH 8.5+)</a><a href="/bidones-de-agua.html" class="m-sublink">Bidones de agua 7 y 20 L</a><a href="/agua-en-caja.html" class="m-sublink">Agua en caja 20 L</a><a href="/delivery-agua-chiclayo.html" class="m-sublink">Delivery en Chiclayo</a><a href="/distribuidores.html" class="m-sublink">Distribuidores B2B</a></div>
+                <a href="/#socios"    class="m-link">Socios B2B</a>
+                <a href="/#contacto"  class="nav-cta nav-cta--block">Contáctanos <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
         </div>
     </div>
-</header>
+</nav>
 
 <main id="main">
     <!-- Landing header -->
@@ -140,8 +165,8 @@
         <div class="y-wrap">
             <h2 class="y-h2 y-h2--sm y-center">Productos relacionados</h2>
             <div class="y-rgrid">
-                <article class="y-glass y-rcard"><div class="y-pstage"><img src="contendio/imagenes/bidon-7l.webp" alt="Bidón de agua Yana Yacu de 7 litros con asa" width="403" height="900" loading="lazy" decoding="async"></div><div class="y-pbody"><h3>Bidón 7 L</h3><p>Agua pura y natural, sin sodio, con asa ergonómica.</p></div></article>
-                <article class="y-glass y-rcard"><div class="y-pstage"><img src="contendio/imagenes/bidon-20l.webp" alt="Bidón de agua de mesa Yana Yacu de 20 litros con llave dispensadora" width="496" height="900" loading="lazy" decoding="async"></div><div class="y-pbody"><h3>Bidón 20 L</h3><p>Agua de mesa sin gas con llave dispensadora.</p></div></article>
+                <article class="y-glass y-rcard"><div class="y-pstage" data-model="bidon7"><img src="contendio/imagenes/bidon-7l.webp" alt="Bidón de agua Yana Yacu de 7 litros con asa" width="403" height="900" loading="lazy" decoding="async"></div><div class="y-pbody"><h3>Bidón 7 L</h3><p>Agua pura y natural, sin sodio, con asa ergonómica.</p></div></article>
+                <article class="y-glass y-rcard"><div class="y-pstage" data-model="bidon20"><img src="contendio/imagenes/bidon-20l.webp" alt="Bidón de agua de mesa Yana Yacu de 20 litros con llave dispensadora" width="496" height="900" loading="lazy" decoding="async"></div><div class="y-pbody"><h3>Bidón 20 L</h3><p>Agua de mesa sin gas con llave dispensadora.</p></div></article>
             </div>
             <p class="y-more"><a class="y-link" href="https://aguayanayacu.com/#productos">Ver todos los productos Yana Yacu</a></p>
         </div>
@@ -260,7 +285,7 @@
 </a>
 
 <script>
-    // Mobile menu (same pattern as the home)
+    // Mobile menu for the shared navbar (the bar is static-solid on inner pages)
     (function () {
         var btn = document.getElementById('menu-btn'), menu = document.getElementById('mobile-menu');
         var io = document.getElementById('icon-open'), ic = document.getElementById('icon-close');
@@ -273,8 +298,26 @@
         btn.addEventListener('click', function () { setMenu(menu.hidden); });
         menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); btn.focus(); } });
-        window.matchMedia('(min-width:1100px)').addEventListener('change', function (m) { if (m.matches) setMenu(false); });
+        window.matchMedia('(min-width:768px)').addEventListener('change', function (m) { if (m.matches) setMenu(false); });
+    })();
+
+    // Productos dropdown: hover/focus open via CSS; chevron click for touch, Esc to close
+    (function () {
+        var dd = document.querySelector('.nav-dd'), b = dd && dd.querySelector('.nav-dd-btn');
+        if (!b) return;
+        function sync() { b.setAttribute('aria-expanded', (dd.classList.contains('is-open') || (!dd.classList.contains('is-shut') && dd.matches(':hover, :focus-within'))) ? 'true' : 'false'); }
+        b.addEventListener('click', function () { dd.classList.remove('is-shut'); dd.classList.toggle('is-open'); sync(); });
+        ['mouseenter', 'focusin'].forEach(function (t) { dd.addEventListener(t, function () { dd.classList.remove('is-shut'); sync(); }); });
+        ['mouseleave', 'focusout'].forEach(function (t) { dd.addEventListener(t, function () { setTimeout(sync, 0); }); });
+        document.addEventListener('click', function (e) { if (!dd.contains(e.target)) { dd.classList.remove('is-open'); sync(); } });
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            dd.classList.remove('is-open'); dd.classList.add('is-shut');
+            if (dd.contains(document.activeElement)) b.focus();
+            sync();
+        });
     })();
 </script>
+<script src="contendio/js/model3d.js" defer></script>
 </body>
 </html>

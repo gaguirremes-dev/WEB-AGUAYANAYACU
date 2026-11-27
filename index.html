@@ -261,58 +261,8 @@
         ::-webkit-scrollbar-track { background: #EAF6FE; }
         ::-webkit-scrollbar-thumb { background: #5BB8E8; border-radius: 3px; }
 
-        /* Navbar: transparent over the light hero, white glass on scroll */
-        #navbar { color: #102F5E; }
-        .nav-link {
-            position: relative; display: inline-block; padding: 0.5rem 0.25rem;
-            font-size: 0.9rem; font-weight: 600; color: #102F5E;
-            transition: color 0.2s ease-out;
-        }
-        .nav-pill {
-            padding: 0.2rem 1.5rem; border-radius: 9999px;
-            background: rgba(255,255,255,0.72);
-            -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
-            box-shadow: 0 4px 18px rgba(10,21,64,0.10), inset 0 0 0 1px rgba(255,255,255,0.6);
-        }
-        .nav-solid .nav-pill { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-        .nav-link::after {
-            content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
-            background: #1B8FE8; border-radius: 2px;
-            transform: scaleX(0); transform-origin: left center; transition: transform 0.25s ease-out;
-        }
-        .nav-link.is-active { color: #0B63C8; font-weight: 600; }
-        .nav-link.is-active::after { transform: scaleX(1); }
-        @media (hover: hover) {
-            .nav-link:hover { color: #1B7FE0; }
-            .nav-link:hover::after { transform: scaleX(1); }
-        }
-        .nav-cta {
-            display: inline-flex; align-items: center; gap: 0.5rem;
-            background: #102F5E; color: #fff; font-size: 0.9rem; font-weight: 700;
-            padding: 0.7rem 1.4rem; border-radius: 9999px;
-            box-shadow: 0 6px 18px rgba(16,47,94,0.22);
-            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, background-color 0.2s;
-        }
-        .nav-cta svg { transition: transform 0.2s ease-out; }
-        @media (hover: hover) {
-            .nav-cta:hover { background: #164B88; transform: translateY(-2px); box-shadow: 0 12px 26px rgba(16,47,94,0.3); }
-            .nav-cta:hover svg { transform: translateX(3px); }
-        }
-        /* Logo: big in the hero while the bar is transparent; it appears in the bar (normal size) once it turns solid on scroll */
-        .nav-logo { transition: opacity .3s ease, visibility .3s; }
-        #navbar:not(.nav-solid) .nav-logo { opacity: 0; visibility: hidden; }
+        /* Navbar styles live in contendio/css/site.css */
         .hero-logo { display: block; width: clamp(9rem, 17vw, 13rem); height: auto; margin: 0 0 0.6rem; position: relative; top: -2rem; filter: drop-shadow(0 0 10px rgba(255,255,255,0.7)); }
-        .nav-solid {
-            background: rgba(255,255,255,0.82) !important;
-            -webkit-backdrop-filter: blur(18px) saturate(1.4);
-            backdrop-filter: blur(18px) saturate(1.4);
-            box-shadow: 0 6px 30px rgba(10,21,64,0.12);
-        }
-        #mobile-menu { background: rgba(255,255,255,0.9); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-            border-radius: 1rem; box-shadow: 0 14px 40px rgba(10,21,64,0.18); }
-        #mobile-menu a.m-link { display: block; color: #102F5E; padding: 0.8rem 0.9rem; border-radius: 0.75rem; font-size: 1rem; font-weight: 500; }
-        #mobile-menu a.m-link:active { background: rgba(16,47,94,0.08); }
-        #menu-btn { color: #102F5E; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
 
         /* ===== HERO ===== */
         #inicio {
@@ -368,7 +318,7 @@
             .hero-btn-solid:hover svg { transform: translateX(4px); }
             .hero-btn-outline:hover { background: #fff; border-color: #102F5E; transform: translateY(-3px); box-shadow: 0 14px 30px rgba(16,47,94,0.2); }
         }
-        .hero-btn:focus-visible, .nav-cta:focus-visible, .nav-link:focus-visible { outline: 3px solid #12A0F0; outline-offset: 3px; }
+        .hero-btn:focus-visible { outline: 3px solid #12A0F0; outline-offset: 3px; }
         @media (min-width: 640px) {
             .hero-board { width: 150vw; }
             .hero-eyebrow { font-size: 0.78rem; letter-spacing: 0.26em; }
@@ -407,7 +357,7 @@
         /* Accessibility: respect reduced motion preference */
         @media (prefers-reduced-motion: reduce) {
             .js .hero-anim, .js .hb, .js #navbar { opacity: 1 !important; }
-            .hero-btn, .nav-cta { transition: none; }
+            .hero-btn { transition: none; }
         }
     </style>
 </head>
@@ -437,42 +387,46 @@
 <!-- ============================================================
      NAVBAR
 ============================================================ -->
-<nav id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-400">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="nav-row flex items-center justify-between h-[4.25rem] md:h-20">
+<nav id="navbar" aria-label="Principal">
+    <div class="nav-wrap">
+        <div class="nav-row">
 
             <!-- Logo -->
-            <a href="#inicio" class="flex items-center flex-shrink-0" aria-label="Agua Yana Yacu - Inicio">
-                <img src="contendio/logo/yana-yacu-logo-azul.webp" alt="Agua Yana Yacu"
-                     width="640" height="322" class="nav-logo h-11 md:h-14 w-auto">
+            <a href="#inicio" class="nav-brand" aria-label="Agua Yana Yacu - Inicio">
+                <img src="contendio/logo/yana-yacu-logo-azul.webp" alt="Agua Yana Yacu" width="640" height="322" class="nav-logo">
             </a>
 
             <!-- Desktop links -->
-            <div class="hidden md:flex items-center gap-6 lg:gap-8">
-                <div class="nav-pill flex items-center gap-6 lg:gap-8">
+            <div class="nav-desk">
+                <div class="nav-pill">
                     <a href="#inicio"    class="nav-link is-active" data-nav-home>Inicio</a>
                     <a href="#leyenda"   class="nav-link">La Leyenda</a>
-                    <a href="#productos" class="nav-link">Productos</a>
+                    <div class="nav-dd">
+                        <a href="#productos" class="nav-link">Productos</a>
+                        <button type="button" class="nav-dd-btn" aria-label="Mostrar submenú de Productos" aria-expanded="false" aria-controls="nav-dd-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                        <ul id="nav-dd-menu" class="nav-dd-menu"><li><a href="#productos">Agua Essential (pH 6.0)</a></li><li><a href="agua-alcalina.html">Agua Premium Alcalina (pH 8.5+)</a></li><li><a href="bidones-de-agua.html">Bidones de agua 7 y 20 L</a></li><li><a href="agua-en-caja.html">Agua en caja 20 L</a></li><li class="nav-dd-sep" role="separator"></li><li><a href="delivery-agua-chiclayo.html">Delivery en Chiclayo</a></li><li><a href="distribuidores.html">Distribuidores B2B</a></li></ul>
+                    </div>
                     <a href="#socios"    class="nav-link">Socios B2B</a>
                 </div>
-                <a href="#contacto"  class="nav-cta">Contáctanos <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a href="#contacto" class="nav-cta">Contáctanos <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
 
             <!-- Mobile toggle -->
-            <button id="menu-btn" class="md:hidden inline-flex rounded-lg" aria-label="Abrir menú" aria-controls="mobile-menu" aria-expanded="false">
-                <svg id="icon-open"  class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            <button type="button" id="menu-btn" aria-label="Abrir menú" aria-controls="mobile-menu" aria-expanded="false">
+                <svg id="icon-open" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <svg id="icon-close" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" hidden><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
         <!-- Mobile menu -->
-        <div id="mobile-menu" class="md:hidden hidden p-2 mb-3">
-            <div class="flex flex-col gap-1">
+        <div id="mobile-menu" hidden>
+            <div class="nav-mlist">
                 <a href="#inicio"    class="m-link">Inicio</a>
                 <a href="#leyenda"   class="m-link">La Leyenda</a>
                 <a href="#productos" class="m-link">Productos</a>
+                <div class="m-sub"><a href="#productos" class="m-sublink">Agua Essential (pH 6.0)</a><a href="agua-alcalina.html" class="m-sublink">Agua Premium Alcalina (pH 8.5+)</a><a href="bidones-de-agua.html" class="m-sublink">Bidones de agua 7 y 20 L</a><a href="agua-en-caja.html" class="m-sublink">Agua en caja 20 L</a><a href="delivery-agua-chiclayo.html" class="m-sublink">Delivery en Chiclayo</a><a href="distribuidores.html" class="m-sublink">Distribuidores B2B</a></div>
                 <a href="#socios"    class="m-link">Socios B2B</a>
-                <a href="#contacto"  class="nav-cta justify-center mt-2" style="min-height:3rem">Contáctanos <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a href="#contacto"  class="nav-cta nav-cta--block">Contáctanos <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
         </div>
     </div>
@@ -600,7 +554,7 @@
         <div class="y-pgrid" role="list">
 
             <article class="y-glass y-pcard y-rv" role="listitem">
-                <div class="y-pstage"><span class="y-badge">pH 6.0</span>
+                <div class="y-pstage" data-model="essential"><span class="y-badge">pH 6.0</span>
                     <img width="285" height="900" src="contendio/imagenes/essential-625ml.webp" alt="Essential 625 ml" loading="lazy" decoding="async"></div>
                 <div class="y-pbody"><small>Essential</small><h3>Botella de 625 ml</h3><p>Hidratación diaria para toda la familia</p>
                     <button type="button" class="y-pbtn" onclick="openProductModal('essential')" aria-label="Ver detalle de Botella de 625 ml">Ver más <svg class="y-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
@@ -614,28 +568,28 @@
             </article>
 
             <article class="y-glass y-pcard y-rv" role="listitem">
-                <div class="y-pstage"><span class="y-badge">325 ml</span>
+                <div class="y-pstage" data-model="lata"><span class="y-badge">325 ml</span>
                     <img width="348" height="900" src="contendio/imagenes/lata-energy-drink.webp" alt="Yana Yacu Energy Drink, lata de 325 ml" loading="lazy" decoding="async"></div>
                 <div class="y-pbody"><small>Bebida energética</small><h3>Yana Yacu Energy Drink</h3><p>Energía que te mueve</p>
                     <button type="button" class="y-pbtn" onclick="openProductModal('lata')" aria-label="Ver detalle de Yana Yacu Energy Drink">Ver más <svg class="y-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
             </article>
 
             <article class="y-glass y-pcard y-rv" role="listitem">
-                <div class="y-pstage"><span class="y-badge">7 L</span>
+                <div class="y-pstage" data-model="bidon7"><span class="y-badge">7 L</span>
                     <img width="403" height="900" src="contendio/imagenes/bidon-7l.webp" alt="Bidón 7 L" loading="lazy" decoding="async"></div>
                 <div class="y-pbody"><small>Presentación</small><h3>Bidón 7 L</h3><p>Agua pura y natural para tu bienestar</p>
                     <button type="button" class="y-pbtn" onclick="openProductModal('bidon7')" aria-label="Ver detalle de Bidón 7 L">Ver más <svg class="y-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
             </article>
 
             <article class="y-glass y-pcard y-rv" role="listitem">
-                <div class="y-pstage"><span class="y-badge">20 L</span>
+                <div class="y-pstage" data-model="bidon20"><span class="y-badge">20 L</span>
                     <img width="496" height="900" src="contendio/imagenes/bidon-20l.webp" alt="Bidón 20 L" loading="lazy" decoding="async"></div>
                 <div class="y-pbody"><small>Presentación</small><h3>Bidón 20 L</h3><p>Agua de mesa sin gas, en gran formato</p>
                     <button type="button" class="y-pbtn" onclick="openProductModal('bidon20')" aria-label="Ver detalle de Bidón 20 L">Ver más <svg class="y-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
             </article>
 
             <article class="y-glass y-pcard y-rv" role="listitem">
-                <div class="y-pstage"><span class="y-badge">20 L</span>
+                <div class="y-pstage" data-model="caja"><span class="y-badge">20 L</span>
                     <img width="728" height="900" src="contendio/imagenes/caja-20l.webp" alt="Caja 20 L" loading="lazy" decoding="async"></div>
                 <div class="y-pbody"><small>Presentación</small><h3>Caja 20 L</h3><p>Pureza y frescura en cada gota</p>
                     <button type="button" class="y-pbtn" onclick="openProductModal('caja')" aria-label="Ver detalle de Caja 20 L">Ver más <svg class="y-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
@@ -937,6 +891,7 @@
 <!-- ============================================================
      SCRIPTS
 ============================================================ -->
+<script src="contendio/js/model3d.js" defer></script>
 <script>
     // GSAP is optional for everything below the hero: if the CDN fails the page stays fully visible.
     const HAS_GSAP = !!(window.gsap && window.ScrollTrigger);
@@ -1066,6 +1021,8 @@
                 </div>
             </div>
         </div>`;
+        // 3D viewer over the poster image (lazy; falls back to the image)
+        if (window.Y3D) Y3D.mount(document.querySelector('#modal-inner .y-pm__stage'), key);
     }
 
     // Precarga de imágenes para que el cambio no parpadee
@@ -1201,17 +1158,34 @@
     const iconOpen   = document.getElementById('icon-open');
     const iconClose  = document.getElementById('icon-close');
     function setMenu(open) {
-        mobileMenu.classList.toggle('hidden', !open);
-        iconOpen.classList.toggle('hidden', open);
-        iconClose.classList.toggle('hidden', !open);
+        mobileMenu.hidden = !open;
+        iconOpen.hidden = open;
+        iconClose.hidden = !open;
         menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         menuBtn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
     }
-    menuBtn.addEventListener('click', () => setMenu(mobileMenu.classList.contains('hidden')));
+    menuBtn.addEventListener('click', () => setMenu(mobileMenu.hidden));
     mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
     document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) { setMenu(false); menuBtn.focus(); }
+        if (e.key === 'Escape' && !mobileMenu.hidden) { setMenu(false); menuBtn.focus(); }
     });
+
+    // Productos dropdown: hover/focus open via CSS; chevron click for touch, Esc to close
+    (function () {
+        var dd = document.querySelector('.nav-dd'), b = dd && dd.querySelector('.nav-dd-btn');
+        if (!b) return;
+        function sync() { b.setAttribute('aria-expanded', (dd.classList.contains('is-open') || (!dd.classList.contains('is-shut') && dd.matches(':hover, :focus-within'))) ? 'true' : 'false'); }
+        b.addEventListener('click', function () { dd.classList.remove('is-shut'); dd.classList.toggle('is-open'); sync(); });
+        ['mouseenter', 'focusin'].forEach(function (t) { dd.addEventListener(t, function () { dd.classList.remove('is-shut'); sync(); }); });
+        ['mouseleave', 'focusout'].forEach(function (t) { dd.addEventListener(t, function () { setTimeout(sync, 0); }); });
+        document.addEventListener('click', function (e) { if (!dd.contains(e.target)) { dd.classList.remove('is-open'); sync(); } });
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            dd.classList.remove('is-open'); dd.classList.add('is-shut');
+            if (dd.contains(document.activeElement)) b.focus();
+            sync();
+        });
+    })();
 
     // ── WHATSAPP button entrance ───────────────────────────────
     if (HAS_GSAP && !RM) gsap.from('#wa-btn', { scale: 0.82, opacity: 0, duration: 0.5, delay: 2, ease: 'back.out(1.6)', clearProps: 'transform,opacity' });

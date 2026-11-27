@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réplicas 3D Yana Yacu (demo interna)</title>
+<meta name="robots" content="noindex">
+<!-- model-viewer 3.5.0 vendored locally (same file as cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0) -->
+<script type="module" src="vendor/model-viewer.min.js"></script>
+<style>
+  :root { --ink:#0b2a4a; --sky:#e8f6ff; --sky2:#cfeaff; --accent:#0a8fe0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif; color:var(--ink);
+         background:radial-gradient(1200px 700px at 50% -10%, #fff 0%, var(--sky) 45%, var(--sky2) 100%); min-height:100vh; }
+  header { padding:22px 28px 6px; }
+  h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0; opacity:.75; max-width:70ch; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:18px; padding:18px 28px 40px; }
+  .card { background:rgba(255,255,255,.62); border:1px solid rgba(10,143,224,.18); border-radius:18px;
+          box-shadow:0 8px 30px rgba(10,80,140,.10); overflow:hidden; display:flex; flex-direction:column; }
+  .card h2 { margin:0; padding:12px 16px 0; font-size:16px; }
+  .card small { padding:0 16px; opacity:.65; }
+  model-viewer { width:100%; height:480px; --poster-color:transparent; background:transparent; outline:none; }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; padding:10px 14px 14px; }
+  button { font:inherit; font-size:13px; padding:6px 12px; border-radius:999px; border:1px solid rgba(10,143,224,.35);
+           background:#fff; color:var(--ink); cursor:pointer; }
+  button:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.tog { border-style:dashed; }
+  footer { padding:0 28px 30px; font-size:13px; opacity:.7; max-width:90ch; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Réplicas 3D de los productos Yana Yacu</h1>
+  <p>Modelos reconstruidos a partir de las fotos frontal y trasera. Arrastra para girar, rueda/pellizco para acercar.
+     Los botones mueven la cámara a Frente, Atrás, Lateral y al caño.</p>
+</header>
+<main class="grid" id="grid"></main>
+<footer>Interno, no desplegado. Forma = siluetas de foto única (exacta solo en frente y atrás). Ver README.md (supuestos y datos desconocidos).</footer>
+<script>
+const MODELS = [
+  { id:'bottle-625ml', water:true, title:'Botella 625 ml', src:'bottle-625ml.glb', target:'0m 0.107m 0m', views:{ 'Base': ['0deg 160deg auto'], 'Tapa': ['0deg 20deg auto'] } },
+  { id:'bidon-7l', water:true,     title:'Bidón 7 L',      src:'bidon-7l.glb',     target:'0m 0.19m 0m', views:{ 'Base': ['0deg 160deg auto'], 'Asa': ['0deg 55deg 0.3m','0m 0.3m 0m'] } },
+  { id:'bidon-20l', water:true,    title:'Bidón 20 L (con caño)', src:'bidon-20l.glb', target:'0m 0.245m 0m',
+    views:{ 'Caño': ['25deg 78deg 0.28m','0m 0.045m 0.14m'], 'Caño (perfil)': ['90deg 80deg 0.28m','0m 0.045m 0.14m'], 'Base': ['0deg 160deg auto'] } },
+  { id:'lata',         title:'Lata Energy Drink', src:'lata.glb', target:'0m 0.073m 0m', views:{ 'Tapa': ['0deg 25deg auto'] } },
+  { id:'caja-20l',     title:'Caja 20 L (abierta, con bolsa y caño)', src:'caja-20l.glb', target:'0m 0.21m 0m', lateral:'-90deg 85deg auto',
+    bag:true, orbit:'28deg 68deg 1.05m',
+    note:'Toca la caja o pulsa «Sacar bolsa»: la bolsa sale por arriba y queda de pie junto a la caja. Bolsa y etiqueta: propuesta ilustrativa.',
+    views:{ 'Caño': ['-12deg 82deg 0.3m','-0.005m 0.05m 0.1m'], 'Caño (3/4)': ['38deg 74deg 0.3m','-0.005m 0.05m 0.1m'], 'Contenido': ['20deg 30deg 0.9m'] } },
+  { id:'bolsa-recarga-20l', title:'Recarga: bolsa 20 L con caño', src:'bolsa-recarga-20l.glb', target:'0m 0.2m 0.03m', orbit:'25deg 78deg 1.0m',
+    note:'Etiqueta PROPUESTA (no existe bolsa real de Yana Yacu); pliegues procedurales.', views:{ 'Etiqueta': ['0deg 80deg 0.7m','0m 0.26m 0.06m'], 'Caño': ['25deg 80deg 0.3m','0m 0.05m 0.09m'] } },
+];
+const BASE = [['Frente','0deg 85deg auto'],['Atrás','180deg 85deg auto'],['Lateral','90deg 85deg auto'],['3/4','35deg 72deg auto']];
+const grid = document.getElementById('grid');
+const BAGS = {};
+// Bag animation: glTF clip 'bag-out' (bag node translation/rotation + hole scale). The clip is scrubbed from JS with an ease-out tween.
+function setupBag(mv, btns, m) {
+  const st = { out:false, p:0, raf:0, mv };
+  BAGS[m.id] = st;
+  const set = (p) => { st.p = p; mv.currentTime = Math.min(p, 0.9995); };  // time == duration would wrap to 0
+  const go = (to) => {
+    cancelAnimationFrame(st.raf);
+    mv.autoRotate = false; if (mv.resetTurntableRotation) mv.resetTurntableRotation();
+    const from = st.p, t0 = performance.now(), dur = 1200;
+    const ease = (x) => 1 - Math.pow(1 - x, 3);
+    const tick = (now) => {
+      const x = Math.min(1, (now - t0) / dur);
+      set(from + (to - from) * ease(x));
+      if (x < 1) st.raf = requestAnimationFrame(tick);
+    };
+    st.raf = requestAnimationFrame(tick);
+    st.out = to > 0.5;
+    btn.textContent = st.out ? 'Guardar bolsa' : 'Sacar bolsa';
+    if (st.out) { mv.cameraTarget = '0.17m 0.2m 0.04m'; mv.cameraOrbit = '14deg 74deg 1.4m'; }
+    else { mv.cameraTarget = m.target; mv.cameraOrbit = m.orbit; }
+  };
+  const btn = document.createElement('button'); btn.textContent = 'Sacar bolsa'; btn.style.fontWeight = '600';
+  btn.onclick = () => go(st.out ? 0 : 1);
+  btns.prepend(btn);
+  st.go = go; st.set = set;
+  mv.addEventListener('load', () => { mv.animationName = 'bag-out'; mv.pause(); set(0); });
+  // click / tap on the model (not on empty space, and not after an orbit drag)
+  let down = null;
+  mv.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+  mv.addEventListener('pointerup', (e) => {
+    if (!down) return;
+    const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null;
+    if (moved > 6) return;
+    const r = mv.getBoundingClientRect();
+    if (mv.positionAndNormalFromPoint(e.clientX - r.left, e.clientY - r.top)) go(st.out ? 0 : 1);
+  });
+}
+window.setBagProgress = (id, p) => { const st = BAGS[id]; st.mv.pause(); st.set(p); };
+for (const m of MODELS) {
+  const c = document.createElement('section'); c.className = 'card';
+  c.innerHTML = `<h2>${m.title}</h2><small>${m.src}${m.note ? ' · ' + m.note : ''}</small>
+    <model-viewer id="${m.id}" src="${m.src}" alt="${m.title}" camera-controls auto-rotate auto-rotate-delay="1500"
+      rotation-per-second="18deg" ${m.bag ? 'tabindex="0" style="cursor:pointer"' : ''} shadow-intensity="1.1" disable-pan shadow-softness="0.9" exposure="1.05"
+      environment-image="neutral" tone-mapping="commerce" interaction-prompt="none"
+      camera-orbit="${m.orbit || '35deg 75deg auto'}" camera-target="${m.target}" min-field-of-view="8deg" max-field-of-view="45deg"></model-viewer>
+    <div class="btns"></div>`;
+  const mv = c.querySelector('model-viewer'), btns = c.querySelector('.btns');
+  if (m.water) { mv.setAttribute('animation-name', 'water'); mv.setAttribute('autoplay', ''); }
+  const add = (label, orbit, target) => {
+    const b = document.createElement('button'); b.textContent = label;
+    b.onclick = () => { mv.autoRotate = false; if (mv.resetTurntableRotation) mv.resetTurntableRotation(); mv.cameraTarget = target || m.target; mv.cameraOrbit = orbit; mv.fieldOfView = 'auto'; };
+    btns.appendChild(b);
+  };
+  for (const [l,o] of BASE) add(l, (l==='Lateral' && m.lateral) ? m.lateral : o);
+  for (const [l,[o,t]] of Object.entries(m.views)) add(l, o, t);
+  if (m.bag) setupBag(mv, btns, m);
+  const r = document.createElement('button'); r.className='tog'; r.textContent='Auto-giro';
+  r.onclick = () => { mv.autoRotate = !mv.autoRotate; }; btns.appendChild(r);
+  grid.appendChild(c);
+}
+</script>
+</body>
+</html>

@@ -24,3 +24,7 @@ _fuentes/ideas/**/*.mp4
 _fuentes/modelos-3d/glb-procedurales/
 __pycache__/
 *.pyc
+
+# 3D replica screenshots (large, regenerable with build/shoot.py)
+_fuentes/modelos-3d/replicas/preview/
+_fuentes/modelos-3d/replicas/build/_prof/

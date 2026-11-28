@@ -196,7 +196,36 @@
         stages.forEach(function (s) { io.observe(s); });
     }
 
+    // Mouse drag-to-scroll for the phone-width product carousel (touch scrolls natively; a mouse drag never does, e.g. in device emulators).
+    function dragScroll() {
+        var grid = document.querySelector('.y-pgrid');
+        if (!grid) return;
+        var startX = 0, startLeft = 0, active = false, moved = 0;
+        var narrow = function () { return window.matchMedia('(max-width: 899px)').matches; };
+        grid.addEventListener('pointerdown', function (e) {
+            if (e.pointerType !== 'mouse' || e.button !== 0 || !narrow()) return;
+            active = true; moved = 0; startX = e.clientX; startLeft = grid.scrollLeft;
+        });
+        window.addEventListener('pointermove', function (e) {
+            if (!active) return;
+            var dx = e.clientX - startX;
+            moved = Math.max(moved, Math.abs(dx));
+            if (moved > 6) { grid.style.scrollSnapType = 'none'; grid.scrollLeft = startLeft - dx; }
+        });
+        function end() {
+            if (!active) return;
+            active = false;
+            grid.style.scrollSnapType = '';
+        }
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
+        grid.addEventListener('click', function (e) { if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+        grid.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    }
+
     window.Y3D = { mount: mount, unmount: unmount, enabled: CAN_3D };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe);
     else observe();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dragScroll);
+    else dragScroll();
 })();

@@ -141,10 +141,15 @@
             mv.className = 'y-3d';
             mv.setAttribute('src', BASE + 'modelos3d/' + file + '.glb');
             if (img && img.alt) mv.setAttribute('alt', img.alt);
-            mv.setAttribute('camera-controls', '');
+            // On phones the home cards sit in a horizontal swipe carousel: a viewer with camera-controls would swallow the swipe and
+            // the carousel could not scroll. There the model only auto-rotates (drag-to-orbit stays in the product modal and on desktop).
+            var inCarousel = !!stage.closest('.y-pgrid') && window.matchMedia('(max-width: 899px)').matches;
+            if (!inCarousel) {
+                mv.setAttribute('camera-controls', '');
+                mv.setAttribute('touch-action', 'pan-y');
+            }
             mv.setAttribute('disable-zoom', '');
             mv.setAttribute('disable-pan', '');
-            mv.setAttribute('touch-action', 'pan-y');
             mv.setAttribute('interaction-prompt', 'none');
             mv.setAttribute('environment-image', 'neutral');
             mv.setAttribute('shadow-intensity', '0.9');

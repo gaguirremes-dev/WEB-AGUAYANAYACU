@@ -430,3 +430,4 @@ nav#navbar [hidden]{display:none!important}
 @keyframes y-cue{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.5);opacity:0}}
 @keyframes y-tap{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-3px) scale(.92)}}
 @media (prefers-reduced-motion:reduce){.y-cue:not(.is-used)::after,.y-cue:not(.is-used) svg{animation:none}.y-3d{transition:none}}
+@media(max-width:899px){.y-pgrid .y-3d{touch-action:pan-x pan-y}}
